@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LOCH Cuotas</title>
+<meta name="theme-color" content="#7141a4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LOCH Cuotas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f3fa; --surface: #ffffff; --fg: #1a1530; --muted: #62597a; --line: #e3dded;
+  --purple: #7141a4; --purple-fg: #ffffff; --link: #7141a4;
+  --blue: #223f9e; --yellow: #f7cd4d; --field: #fff8dd; --warn: #b3261e;
+  --font-head: "Avenir Next", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #130f24; --surface: #1c1733; --fg: #efeaf8; --muted: #a59bc2; --line: #342b55;
+    --link: #bb97ee; --blue: #9db4ff; --field: #2b2410; --warn: #ff8a80;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: max(20px, env(safe-area-inset-top, 0px));
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+.wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--font-head); font-size: 1.6rem; line-height: 1.15; margin: 0; font-weight: 700; }
+header { background: var(--purple); color: var(--purple-fg); border-radius: 14px; padding: 18px 16px 16px; border-bottom: 5px solid var(--yellow); }
+.sub { color: rgba(255,255,255,0.9); margin: 4px 0 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.panel h2 { font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--link); margin: 0 0 12px; font-weight: 600; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.field { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.input-wrap { position: relative; }
+.input-wrap span { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; pointer-events: none; }
+.input-wrap .pre { left: 12px; }
+.input-wrap .suf { right: 12px; }
+input[type="text"] {
+  width: 100%; font: inherit; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--fg); background: var(--field); border: 1.5px solid var(--yellow);
+  border-radius: 8px; padding: 10px 12px;
+}
+input.has-pre { padding-left: 38px; }
+input.has-suf { padding-right: 34px; }
+input[type="text"]:focus-visible, button:focus-visible, input[type="checkbox"]:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.aviso { margin: 10px 0 0; color: var(--warn); font-size: 0.85rem; font-weight: 500; }
+.derived { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.derived div { display: flex; flex-direction: column; min-width: 0; }
+.derived small { color: var(--muted); font-size: 0.75rem; }
+.derived b { font-family: var(--font-head); font-size: 1.05rem; color: var(--blue); }
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; padding-top: 0; }
+.row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--purple); margin: 0; }
+.plazo { min-width: 0; }
+.plazo b { font-family: var(--font-head); font-size: 1rem; }
+.plazo small { display: block; color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.cuota { font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--blue); }
+.cuota small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.row-right { display: flex; align-items: center; gap: 10px; }
+button {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; border: 1.5px solid var(--link);
+  background: transparent; color: var(--link); padding: 8px 12px; min-height: 40px;
+}
+button.primary { background: var(--purple); border-color: var(--purple); color: var(--purple-fg); }
+button.small { padding: 6px 10px; min-height: 34px; font-size: 0.82rem; }
+.msg-head h2 { margin: 0 0 10px; }
+pre#msg {
+  margin: 0; white-space: pre-wrap; word-break: break-word; user-select: all; -webkit-user-select: all;
+  font-family: var(--font-body); font-size: 0.98rem; line-height: 1.6;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.note { color: var(--muted); font-size: 0.8rem; margin: 0; }
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--purple); color: var(--purple-fg); font-weight: 600;
+  padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: calc(100% - 32px); text-align: center;
+}
+#toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>LOCH Cuotas</h1>
+    <p class="sub">Escribe el crédito y el inicial. Copia el resultado como texto, listo para WhatsApp.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="h-datos">
+    <h2 id="h-datos">Datos</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="precio">Crédito total</label>
+        <div class="input-wrap"><span class="pre">S/</span><input id="precio" type="text" inputmode="decimal" class="has-pre" value="9000" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="inicial-monto">Inicial en soles</label>
+        <div class="input-wrap"><span class="pre">S/</span><input id="inicial-monto" type="text" inputmode="decimal" class="has-pre" value="900" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="inicial">Inicial en %</label>
+        <div class="input-wrap"><input id="inicial" type="text" inputmode="decimal" class="has-suf" value="10" autocomplete="off"><span class="suf">%</span></div>
+      </div>
+      <div class="field">
+        <label for="tea">TEA</label>
+        <div class="input-wrap"><input id="tea" type="text" inputmode="decimal" class="has-suf" value="21" autocomplete="off"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <p class="aviso" id="aviso" hidden>El inicial no puede ser mayor que el crédito total.</p>
+    <div class="derived" aria-live="polite">
+      <div><small>Monto a financiar</small><b id="d-fin">S/ 8,100.00</b></div>
+      <div><small>Tasa mensual</small><b id="d-tm">1.6012%</b></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-cuotas">
+    <h2 id="h-cuotas">Cuota mensual</h2>
+    <div class="rows" id="rows"></div>
+    <p class="note" style="margin-top:12px">La casilla de cada plazo decide si aparece en el texto de abajo.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-msg">
+    <div class="msg-head"><h2 id="h-msg">Texto para copiar</h2></div>
+    <pre id="msg"></pre>
+    <div class="actions">
+      <button class="primary" id="copy-msg" type="button">Copiar texto completo</button>
+      <button id="copy-cuotas" type="button">Copiar solo cuotas</button>
+    </div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  var YEARS = [1, 2, 3, 4, 5, 6];
+  var included = { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true };
+  var mode = 'pct'; // último inicial que escribiste: 'pct' (porcentaje) o 'monto' (soles)
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Entiende 10707, 10,707, 10.707 y 5000.50
+  function num(s) {
+    s = String(s).replace(/[^0-9.,\-]/g, '');
+    var hasDot = s.indexOf('.') > -1, hasCom = s.indexOf(',') > -1;
+    if (hasDot && hasCom) {
+      var dec = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
+      var th = dec === '.' ? ',' : '.';
+      s = s.split(th).join('').replace(dec, '.');
+    } else if (hasCom) {
+      s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.split(',').join('') : s.replace(',', '.');
+    } else if (hasDot && /^\d{1,3}(\.\d{3})+$/.test(s)) {
+      s = s.split('.').join('');
+    }
+    var v = parseFloat(s);
+    return isFinite(v) ? v : 0;
+  }
+  function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtShort(n) { return Math.abs(n - Math.round(n)) < 0.005 ? Math.round(n).toLocaleString('en-US') : fmt(n); }
+  function clean(n, d) { return String(Number(n.toFixed(d))); }
+  function pmt(rate, n, pv) {
+    if (pv <= 0 || n <= 0) return 0;
+    if (rate === 0) return pv / n;
+    return pv * rate / (1 - Math.pow(1 + rate, -n));
+  }
+  function round2(x) { return Math.round(x * 100) / 100; }
+  function plazoTxt(y) { return y + (y === 1 ? ' año' : ' años'); }
+
+  var state = { cuotas: {}, text: '', textCuotas: '' };
+
+  function compute() {
+    var price = Math.max(0, num($('precio').value));
+    var tea = Math.max(0, num($('tea').value)) / 100;
+    var ini, pct, excede = false;
+
+    if (mode === 'monto') {
+      var typed = Math.max(0, num($('inicial-monto').value));
+      excede = typed > price;
+      ini = Math.min(price, typed);
+      pct = price > 0 ? ini / price * 100 : 0;
+      $('inicial').value = clean(pct, 2);
+    } else {
+      pct = Math.min(100, Math.max(0, num($('inicial').value)));
+      ini = price * pct / 100;
+      $('inicial-monto').value = clean(ini, 2);
+    }
+    $('aviso').hidden = !excede;
+
+    var fin = price - ini;
+    var rm = Math.pow(1 + tea, 1 / 12) - 1;
+
+    $('d-fin').textContent = 'S/ ' + fmt(fin);
+    $('d-tm').textContent = (rm * 100).toFixed(4) + '%';
+
+    var rowsHtml = '';
+    YEARS.forEach(function (y) {
+      var n = y * 12;
+      var c = round2(pmt(rm, n, fin));
+      var total = c * n;
+      state.cuotas[y] = c;
+      rowsHtml +=
+        '<div class="row">' +
+          '<input type="checkbox" id="inc' + y + '" data-y="' + y + '" aria-label="Incluir ' + plazoTxt(y) + ' en el texto"' + (included[y] ? ' checked' : '') + '>' +
+          '<div class="plazo"><b>' + plazoTxt(y) + '</b><small>' + n + ' meses · total S/ ' + fmt(total) + '</small></div>' +
+          '<div class="row-right"><div class="cuota">S/ ' + fmt(c) + '<small>por mes</small></div>' +
+          '<button type="button" class="small" data-copy="' + y + '">Copiar</button></div>' +
+        '</div>';
+    });
+    $('rows').innerHTML = rowsHtml;
+
+    var head = '🟠Al crédito: S/' + fmtShort(price) + '\n';
+    if (mode === 'monto') {
+      head += '➖inicial de S/' + fmtShort(ini);
+    } else {
+      head += '➖inicial del ' + String(Number(pct.toFixed(2))) + '% = S/' + fmtShort(ini);
+    }
+    var lines = [];
+    YEARS.forEach(function (y) {
+      if (included[y]) lines.push('Mensualidad ' + plazoTxt(y) + ': S/' + fmt(state.cuotas[y]));
+    });
+    state.text = head + (lines.length ? '\n' + lines.join('\n') : '');
+    state.textCuotas = lines.join('\n');
+    $('msg').textContent = state.text;
+  }
+
+  var toastTimer;
+  function toast(t) {
+    var el = $('toast');
+    el.textContent = t;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  function selectNode(node) {
+    try {
+      var r = document.createRange(); r.selectNodeContents(node);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copy(text, okMsg) {
+    function fallback() {
+      if (legacyCopy(text)) { toast(okMsg); return; }
+      selectNode($('msg'));
+      toast('Selecciona el texto y cópialo a mano');
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  }
+
+  $('precio').addEventListener('input', compute);
+  $('tea').addEventListener('input', compute);
+  $('inicial').addEventListener('input', function () { mode = 'pct'; compute(); });
+  $('inicial-monto').addEventListener('input', function () { mode = 'monto'; compute(); });
+
+  $('rows').addEventListener('change', function (e) {
+    var y = e.target && e.target.getAttribute('data-y');
+    if (y) { included[y] = e.target.checked; compute(); }
+  });
+  $('rows').addEventListener('click', function (e) {
+    var y = e.target && e.target.getAttribute('data-copy');
+    if (y) copy('Mensualidad ' + plazoTxt(Number(y)) + ': S/' + fmt(state.cuotas[y]), 'Copiado: ' + plazoTxt(Number(y)));
+  });
+  $('copy-msg').addEventListener('click', function () { copy(state.text, 'Texto copiado'); });
+  $('copy-cuotas').addEventListener('click', function () { copy(state.textCuotas, 'Cuotas copiadas'); });
+
+  compute();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
