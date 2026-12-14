@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LOCH Cuotas</title>
-<meta name="theme-color" content="#7141a4">
+<meta name="theme-color" content="#1c623e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LOCH Cuotas">
@@ -15,22 +15,36 @@
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f6f3fa; --surface: #ffffff; --fg: #1a1530; --muted: #62597a; --line: #e3dded;
-  --purple: #7141a4; --purple-fg: #ffffff; --link: #7141a4;
-  --blue: #223f9e; --yellow: #f7cd4d; --field: #fff8dd; --warn: #b3261e;
+  /* Colores del logo Villa Pucallpa: verde #1c623e, amarillo #faca2d, morado #6c4493 */
+  --bg: #f1f7f3; --surface: #ffffff; --fg: #13241a; --muted: #55665b; --line: #dbe6de;
+  --purple: #1c623e; --purple-fg: #ffffff; --link: #1c623e;
+  --green2: #2f9a60; --violet: #6c4493;
+  --blue: #6c4493; --yellow: #faca2d; --field: #fffaf0; --warn: #b3261e;
+  --shadow: 0 1px 2px rgba(19,36,26,.06), 0 6px 18px rgba(19,36,26,.07);
+  --shadow-hi: 0 2px 4px rgba(19,36,26,.08), 0 14px 32px rgba(28,98,62,.16);
+  --accent: #f28c28; /* color del emoji elegido; lo cambia el selector */
   --font-head: "Avenir Next", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-body: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #130f24; --surface: #1c1733; --fg: #efeaf8; --muted: #a59bc2; --line: #342b55;
-    --link: #bb97ee; --blue: #9db4ff; --field: #2b2410; --warn: #ff8a80;
+    --bg: #0b1610; --surface: #13241a; --fg: #e8f2eb; --muted: #9db3a5; --line: #284033;
+    --link: #7fd1a1; --blue: #c4a6f0; --field: #1d2a1f; --warn: #ff8a80;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    --shadow-hi: 0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg); }
 body {
-  margin: 0; background: var(--bg); color: var(--fg);
+  margin: 0; color: var(--fg);
+  background:
+    radial-gradient(900px 420px at 110% -10%, rgba(250,202,45,.20), transparent 60%),
+    radial-gradient(700px 380px at -20% 30%, rgba(108,68,147,.10), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
   font-family: var(--font-body); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -38,73 +52,207 @@ body {
   padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
 }
 .wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-h1 { font-family: var(--font-head); font-size: 1.6rem; line-height: 1.15; margin: 0; font-weight: 700; }
-header { background: var(--purple); color: var(--purple-fg); border-radius: 14px; padding: 18px 16px 16px; border-bottom: 5px solid var(--yellow); }
-.sub { color: rgba(255,255,255,0.9); margin: 4px 0 0; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-.panel h2 { font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--link); margin: 0 0 12px; font-weight: 600; }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+h1 { font-family: var(--font-head); font-size: 1.7rem; line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+
+/* ---------- Encabezado ---------- */
+header {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, #1c623e 0%, #2f9a60 55%, #6c4493 130%);
+  color: var(--purple-fg); border-radius: 18px; padding: 20px 18px 18px;
+  box-shadow: 0 10px 28px rgba(28,98,62,.28);
+}
+header::after { /* franja amarilla de abajo */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+  background: linear-gradient(90deg, var(--yellow), #ffe27a, var(--yellow));
+  background-size: 200% 100%; animation: shine 4s linear infinite;
+}
+.blob { position: absolute; border-radius: 50%; z-index: -1; pointer-events: none; }
+.blob.b1 { width: 160px; height: 160px; right: -40px; top: -60px; background: rgba(250,202,45,.35); animation: float 7s ease-in-out infinite; }
+.blob.b2 { width: 90px; height: 90px; right: 90px; bottom: -45px; background: rgba(255,255,255,.12); animation: float 9s ease-in-out infinite reverse; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25);
+  padding: 3px 10px; border-radius: 999px;
+}
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 0 rgba(250,202,45,.7); animation: ping 2.2s ease-out infinite; }
+.sub { color: rgba(255,255,255,0.92); margin: 6px 0 0; }
+
+/* ---------- Tarjetas ---------- */
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  box-shadow: var(--shadow);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
+}
+@media (hover: hover) {
+  .panel:hover { transform: translateY(-3px); box-shadow: var(--shadow-hi); border-color: color-mix(in srgb, var(--green2) 35%, var(--line)); }
+}
+.panel h2 {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--link); margin: 0 0 12px; font-weight: 700;
+}
+.panel h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--yellow), var(--green2)); transform: rotate(45deg); }
+
+/* Entrada suave de cada bloque */
+.reveal { animation: rise .55s var(--ease) both; }
+.reveal:nth-child(2) { animation-delay: .08s; }
+.reveal:nth-child(3) { animation-delay: .16s; }
+.reveal:nth-child(4) { animation-delay: .24s; }
+
+/* ---------- Campos ---------- */
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; }
 .field { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.field label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; transition: color .2s; }
+.field:focus-within label { color: var(--link); }
 .input-wrap { position: relative; }
 .input-wrap span { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; pointer-events: none; }
 .input-wrap .pre { left: 12px; }
 .input-wrap .suf { right: 12px; }
 input[type="text"] {
-  width: 100%; font: inherit; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums;
-  color: var(--fg); background: var(--field); border: 1.5px solid var(--yellow);
-  border-radius: 8px; padding: 10px 12px;
+  width: 100%; font: inherit; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--fg); background: var(--field); border: 1.5px solid color-mix(in srgb, var(--yellow) 75%, var(--line));
+  border-radius: 10px; padding: 10px 12px;
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
+input[type="text"]:hover { border-color: var(--yellow); }
+input[type="text"]:focus { outline: none; border-color: var(--green2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green2) 22%, transparent); background: var(--surface); }
 input.has-pre { padding-left: 38px; }
 input.has-suf { padding-right: 34px; }
-input[type="text"]:focus-visible, button:focus-visible, input[type="checkbox"]:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
-.aviso { margin: 10px 0 0; color: var(--warn); font-size: 0.85rem; font-weight: 500; }
-.derived { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
-.derived div { display: flex; flex-direction: column; min-width: 0; }
+button:focus-visible, input[type="checkbox"]:focus-visible, .chip input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+.aviso { margin: 10px 0 0; color: var(--warn); font-size: 0.85rem; font-weight: 600; animation: shake .35s ease both; }
+.derived { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.derived div {
+  display: flex; flex-direction: column; min-width: 0; flex: 1 1 140px;
+  background: color-mix(in srgb, var(--blue) 8%, transparent); border-radius: 12px; padding: 8px 12px;
+}
 .derived small { color: var(--muted); font-size: 0.75rem; }
-.derived b { font-family: var(--font-head); font-size: 1.05rem; color: var(--blue); }
-.rows { display: flex; flex-direction: column; }
-.row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-.row:first-child { border-top: 0; padding-top: 0; }
-.row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--purple); margin: 0; }
+.derived b { font-family: var(--font-head); font-size: 1.1rem; color: var(--blue); display: inline-block; }
+
+/* ---------- Filas de cuotas ---------- */
+.rows { display: flex; flex-direction: column; gap: 6px; }
+.row {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 10px 10px; border-radius: 12px; border: 1px solid transparent;
+  transition: background-color .2s, border-color .2s, opacity .2s, transform .2s var(--ease);
+}
+.row:has(input:checked) { background: color-mix(in srgb, var(--green2) 7%, transparent); border-color: color-mix(in srgb, var(--green2) 18%, transparent); }
+.row:has(input:not(:checked)) { opacity: .55; }
+@media (hover: hover) { .row:hover { transform: translateX(3px); border-color: color-mix(in srgb, var(--green2) 40%, transparent); } }
+.rows.intro .row { animation: rise .45s var(--ease) both; }
+.rows.intro .row:nth-child(2) { animation-delay: .05s; }
+.rows.intro .row:nth-child(3) { animation-delay: .10s; }
+.rows.intro .row:nth-child(4) { animation-delay: .15s; }
+.rows.intro .row:nth-child(5) { animation-delay: .20s; }
+.rows.intro .row:nth-child(6) { animation-delay: .25s; }
+.row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--purple); margin: 0; cursor: pointer; }
 .plazo { min-width: 0; }
 .plazo b { font-family: var(--font-head); font-size: 1rem; }
 .plazo small { display: block; color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
-.cuota { font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--blue); }
+.cuota { font-family: var(--font-head); font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--blue); }
 .cuota small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
 .row-right { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Botones ---------- */
 button {
-  font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; border: 1.5px solid var(--link);
-  background: transparent; color: var(--link); padding: 8px 12px; min-height: 40px;
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; border: 1.5px solid var(--link);
+  background: transparent; color: var(--link); padding: 8px 14px; min-height: 42px;
+  transition: transform .18s var(--spring), box-shadow .2s, background-color .2s, color .2s;
 }
-button.primary { background: var(--purple); border-color: var(--purple); color: var(--purple-fg); }
-button.small { padding: 6px 10px; min-height: 34px; font-size: 0.82rem; }
+@media (hover: hover) {
+  button:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--link) 10%, transparent); box-shadow: 0 6px 14px rgba(28,98,62,.14); }
+  button.primary:hover { background: linear-gradient(135deg, #217249, #36ad6c); box-shadow: 0 8px 20px rgba(28,98,62,.32); }
+}
+button:active { transform: scale(.95); transition-duration: .08s; }
+button.primary { background: linear-gradient(135deg, var(--purple), var(--green2)); border-color: transparent; color: var(--purple-fg); box-shadow: 0 4px 12px rgba(28,98,62,.25); }
+button.small { padding: 6px 12px; min-height: 36px; font-size: 0.82rem; }
+button.done { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+/* ---------- Selector de color del emoji ---------- */
+.colors { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
+.colors legend { font-size: 0.8rem; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 8px; }
+.chips { display: grid; grid-template-columns: repeat(9, 46px); gap: 8px; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.chip span {
+  display: grid; place-items: center; width: 46px; height: 46px; font-size: 1.45rem; line-height: 1;
+  border-radius: 14px; background: var(--bg); border: 2px solid var(--line);
+  transition: transform .22s var(--spring), border-color .2s, box-shadow .2s, background-color .2s;
+}
+@media (hover: hover) { .chip:hover span { transform: translateY(-3px) rotate(-4deg); border-color: var(--c); } }
+.chip:active span { transform: scale(.9); }
+.chip input:checked + span {
+  border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent);
+  transform: scale(1.08); animation: pick .4s var(--spring);
+}
+
+/* ---------- Mensaje ---------- */
 .msg-head h2 { margin: 0 0 10px; }
 pre#msg {
   margin: 0; white-space: pre-wrap; word-break: break-word; user-select: all; -webkit-user-select: all;
   font-family: var(--font-body); font-size: 0.98rem; line-height: 1.6;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px;
+  background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--accent);
+  border-radius: 12px; padding: 14px;
+  transition: border-color .3s;
 }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .note { color: var(--muted); font-size: 0.8rem; margin: 0; }
+.bump { animation: bump .35s var(--ease); }
+
+/* ---------- Aviso flotante ---------- */
 #toast {
-  position: fixed; left: 50%; transform: translateX(-50%);
+  position: fixed; left: 50%; transform: translate(-50%, 20px) scale(.95);
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  background: var(--purple); color: var(--purple-fg); font-weight: 600;
-  padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: calc(100% - 32px); text-align: center;
+  background: linear-gradient(135deg, var(--purple), var(--green2)); color: var(--purple-fg); font-weight: 700;
+  padding: 11px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
+  box-shadow: 0 10px 26px rgba(28,98,62,.35);
+  transition: opacity .25s, transform .35s var(--spring);
+  max-width: calc(100% - 32px); text-align: center;
 }
-#toast.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+#toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+@keyframes rise  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-10px, 12px); } }
+@keyframes shine { to { background-position: -200% 0; } }
+@keyframes ping  { 0% { box-shadow: 0 0 0 0 rgba(250,202,45,.7); } 80%,100% { box-shadow: 0 0 0 8px rgba(250,202,45,0); } }
+@keyframes pick  { 0% { transform: scale(.85); } 60% { transform: scale(1.18); } 100% { transform: scale(1.08); } }
+@keyframes bump  { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+@media (max-width: 560px) {
+  .chips { grid-template-columns: repeat(5, 1fr); }
+  .chip span { width: 100%; }
+}
+@media (max-width: 420px) {
+  h1 { font-size: 1.5rem; }
+  .chips { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .chip span { width: 100%; height: 46px; font-size: 1.35rem; border-radius: 12px; }
+  .actions button { flex: 1 1 auto; }
+  .panel { padding: 14px; }
+  .row { gap: 8px; padding: 10px 8px; }
+  .row-right { gap: 8px; }
+  .cuota { font-size: 1.12rem; }
+  .plazo small { font-size: 0.74rem; }
+  button.small { padding: 6px 9px; }
+}
+
+/* Sin animaciones si la persona lo pide en su equipo */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .panel:hover, .row:hover, button:hover, .chip:hover span { transform: none !important; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="reveal">
+    <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
+    <span class="badge"><span class="dot" aria-hidden="true"></span>Propuestas en cuotas</span>
     <h1>LOCH Cuotas</h1>
     <p class="sub">Escribe el crédito y el inicial. Copia el resultado como texto, listo para WhatsApp.</p>
   </header>
 
-  <section class="panel" aria-labelledby="h-datos">
+  <section class="panel reveal" aria-labelledby="h-datos">
     <h2 id="h-datos">Datos</h2>
     <div class="fields">
       <div class="field">
@@ -131,14 +279,18 @@ pre#msg {
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-cuotas">
+  <section class="panel reveal" aria-labelledby="h-cuotas">
     <h2 id="h-cuotas">Cuota mensual</h2>
-    <div class="rows" id="rows"></div>
+    <div class="rows intro" id="rows"></div>
     <p class="note" style="margin-top:12px">La casilla de cada plazo decide si aparece en el texto de abajo.</p>
   </section>
 
-  <section class="panel" aria-labelledby="h-msg">
+  <section class="panel reveal" aria-labelledby="h-msg">
     <div class="msg-head"><h2 id="h-msg">Texto para copiar</h2></div>
+    <fieldset class="colors">
+      <legend>Color de la propuesta (para diferenciarla si envías varias)</legend>
+      <div class="chips" id="chips"></div>
+    </fieldset>
     <pre id="msg"></pre>
     <div class="actions">
       <button class="primary" id="copy-msg" type="button">Copiar texto completo</button>
@@ -184,6 +336,44 @@ pre#msg {
 
   var state = { cuotas: {}, text: '', textCuotas: '' };
 
+  // Color del emoji que encabeza la propuesta (se recuerda en este equipo)
+  var COLORS = [
+    { e: '🟠', n: 'Naranja',  c: '#f28c28' },
+    { e: '🔴', n: 'Rojo',     c: '#e0362c' },
+    { e: '🟡', n: 'Amarillo', c: '#f5c518' },
+    { e: '🟢', n: 'Verde',    c: '#3aa757' },
+    { e: '🔵', n: 'Azul',     c: '#2f7de1' },
+    { e: '🟣', n: 'Morado',   c: '#8e44ad' },
+    { e: '🟤', n: 'Marrón',   c: '#8d5a3b' },
+    { e: '⚫', n: 'Negro',    c: '#333333' },
+    { e: '⚪', n: 'Blanco',   c: '#b8bec4' }
+  ];
+  var emoji = '🟠';
+  try { var saved = localStorage.getItem('loch-cuotas-emoji'); if (saved && COLORS.some(function (k) { return k.e === saved; })) emoji = saved; } catch (e) {}
+  function paintAccent() {
+    var k = COLORS.filter(function (x) { return x.e === emoji; })[0];
+    document.documentElement.style.setProperty('--accent', k.c);
+  }
+  $('chips').innerHTML = COLORS.map(function (k) {
+    return '<label class="chip" style="--c:' + k.c + '" title="' + k.n + '">' +
+      '<input type="radio" name="emoji" value="' + k.e + '" aria-label="' + k.n + '"' + (k.e === emoji ? ' checked' : '') + '>' +
+      '<span aria-hidden="true">' + k.e + '</span></label>';
+  }).join('');
+  $('chips').addEventListener('change', function (e) {
+    if (e.target.name !== 'emoji') return;
+    emoji = e.target.value;
+    try { localStorage.setItem('loch-cuotas-emoji', emoji); } catch (err) {}
+    paintAccent(); compute();
+  });
+  paintAccent();
+
+  // Pequeño "salto" cuando un valor cambia (solo visual)
+  function setText(el, t) {
+    if (el.textContent === t) return;
+    el.textContent = t;
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
+
   function compute() {
     var price = Math.max(0, num($('precio').value));
     var tea = Math.max(0, num($('tea').value)) / 100;
@@ -205,8 +395,8 @@ pre#msg {
     var fin = price - ini;
     var rm = Math.pow(1 + tea, 1 / 12) - 1;
 
-    $('d-fin').textContent = 'S/ ' + fmt(fin);
-    $('d-tm').textContent = (rm * 100).toFixed(4) + '%';
+    setText($('d-fin'), 'S/ ' + fmt(fin));
+    setText($('d-tm'), (rm * 100).toFixed(4) + '%');
 
     var rowsHtml = '';
     YEARS.forEach(function (y) {
@@ -224,7 +414,7 @@ pre#msg {
     });
     $('rows').innerHTML = rowsHtml;
 
-    var head = '🟠Al crédito: S/' + fmtShort(price) + '\n';
+    var head = emoji + 'Al crédito: S/' + fmtShort(price) + '\n';
     if (mode === 'monto') {
       head += '➖inicial de S/' + fmtShort(ini);
     } else {
@@ -236,7 +426,7 @@ pre#msg {
     });
     state.text = head + (lines.length ? '\n' + lines.join('\n') : '');
     state.textCuotas = lines.join('\n');
-    $('msg').textContent = state.text;
+    setText($('msg'), state.text);
   }
 
   var toastTimer;
@@ -297,6 +487,8 @@ pre#msg {
   $('copy-cuotas').addEventListener('click', function () { copy(state.textCuotas, 'Cuotas copiadas'); });
 
   compute();
+  // La entrada en cascada de las filas solo se ve al abrir la página
+  setTimeout(function () { $('rows').classList.remove('intro'); }, 900);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
